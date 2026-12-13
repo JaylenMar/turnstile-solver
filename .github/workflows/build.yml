@@ -10,6 +10,10 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   VERSION: 1.1.0
 
@@ -57,7 +61,8 @@ jobs:
       - name: Pull, start, and verify the patched entrypoint
         run: |
           set -euo pipefail
-          IMAGE="ghcr.io/${{ github.repository }}:${VERSION}"
+          REPO=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE="ghcr.io/${REPO}:${VERSION}"
           docker pull "$IMAGE"
           docker run -d --name solver -p 8000:8000 "$IMAGE"
           for i in $(seq 1 30); do
